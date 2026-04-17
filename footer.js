@@ -6,7 +6,9 @@
  * For inquiries, contact Blakfy via https://blakfy.com.
  */
 function initBlakfyFooter() {
+  if (document.getElementById("blakfy-kunye-mount")) return;
   let footer = document.createElement("div");
+  footer.id = "blakfy-kunye-mount";
   let year = new Date().getFullYear();
   let language = navigator.language || navigator.languages[0];
   let domain = window.location.hostname.replace(/^www\./, '');
