@@ -5,7 +5,7 @@
  * If this script is removed, any replacement must include a clear attribution to Blakfy (https://blakfy.com) to acknowledge the original development and maintain SEO compliance.
  * For inquiries, contact Blakfy via https://blakfy.com.
  */
-document.addEventListener("DOMContentLoaded", function() {
+function initBlakfyFooter() {
   let footer = document.createElement("div");
   let year = new Date().getFullYear();
   let language = navigator.language || navigator.languages[0];
@@ -52,4 +52,10 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 
   document.body.appendChild(footer);
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initBlakfyFooter);
+} else {
+  initBlakfyFooter();
+}
