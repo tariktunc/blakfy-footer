@@ -5,6 +5,18 @@
  * If this script is removed, any replacement must include a clear attribution to Blakfy (https://blakfy.com) to acknowledge the original development and maintain SEO compliance.
  * For inquiries, contact Blakfy via https://blakfy.com.
  */
+function getBlakfyFooterLocale() {
+  // 1) SPA hint (window.__blakfyFooterLocale)
+  if (window.__blakfyFooterLocale) return window.__blakfyFooterLocale;
+  // 2) <html lang="..."> attribute (Next.js i18n bunu set eder)
+  if (document.documentElement.lang) return document.documentElement.lang;
+  // 3) URL path'in ilk segmenti (/tr/..., /en/... gibi)
+  var seg = (window.location.pathname.split("/")[1] || "").toLowerCase();
+  if (/^[a-z]{2}(-[a-z]{2})?$/.test(seg)) return seg;
+  // 4) Tarayıcı dili (son çare)
+  return navigator.language || (navigator.languages && navigator.languages[0]) || "tr";
+}
+
 function initBlakfyFooter() {
   var existing = document.getElementById("blakfy-kunye-mount");
   if (existing) existing.remove();
@@ -13,8 +25,7 @@ function initBlakfyFooter() {
   footer.id = "blakfy-kunye-mount";
 
   var year = new Date().getFullYear();
-  // Öncelik: SPA hint → HTML lang attribute → tarayıcı dili
-  var language = (window.__blakfyFooterLocale) || document.documentElement.lang || navigator.language || (navigator.languages && navigator.languages[0]) || "tr";
+  var language = getBlakfyFooterLocale();
   var domain = window.location.hostname.replace(/^www\./, '');
   var homeUrl = "https://" + domain;
   var content;
@@ -63,8 +74,19 @@ function initBlakfyFooter() {
   document.body.appendChild(footer);
 }
 
+// Explicit window binding (strict mode/IIFE durumlarında otomatik bağlanmaz)
+if (typeof window !== "undefined") {
+  window.initBlakfyFooter = initBlakfyFooter;
+  window.getBlakfyFooterLocale = getBlakfyFooterLocale;
+}
+
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initBlakfyFooter);
 } else {
   initBlakfyFooter();
+}
+
+// Locale değişikliğini hash/popstate üzerinden de yakalayabilmek için
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", initBlakfyFooter);
 }
