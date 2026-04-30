@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blakfy Footer Test Site — Contact</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #222; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #1a1a2e; color: #fff; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+    header h1 { font-size: 18px; }
+    nav a { color: #ccc; text-decoration: none; margin-left: 20px; font-size: 14px; }
+    nav a:hover, nav a.active { color: #fff; }
+    .page-badge { background: #6f42c1; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 11px; margin-left: 12px; }
+    main { flex: 1; padding: 32px 24px; max-width: 900px; width: 100%; margin: 0 auto; }
+    h2 { margin-bottom: 16px; font-size: 22px; }
+    p { line-height: 1.7; color: #444; margin-bottom: 12px; }
+    .config-panel { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .config-panel h3 { font-size: 15px; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; margin-bottom: 12px; }
+    .btn { padding: 8px 20px; background: #e94560; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; }
+    .btn.secondary { background: #333; }
+    .btn.green { background: #1a5c38; }
+    .log-panel { position: fixed; right: 0; top: 60px; bottom: 0; width: 300px; background: #0d1117; color: #58d68d; font-family: monospace; font-size: 11px; overflow-y: auto; padding: 12px; border-left: 2px solid #30363d; z-index: 9999; display: flex; flex-direction: column; }
+    .log-panel h4 { color: #fff; margin-bottom: 8px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .log-panel h4 button { font-size: 10px; background: #21262d; border: 1px solid #30363d; color: #aaa; padding: 2px 6px; border-radius: 3px; cursor: pointer; }
+    .log-entry { padding: 3px 0; border-bottom: 1px solid #161b22; word-break: break-all; }
+    .log-entry.error { color: #f85149; }
+    .log-entry.warn { color: #d29922; }
+    .log-entry.info { color: #58d68d; }
+    .log-entry.event { color: #58a6ff; }
+    .status-bar { background: #161b22; padding: 6px 12px; font-size: 10px; color: #8b949e; border-top: 1px solid #30363d; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🧪 Blakfy Footer Test Site <span class="page-badge">html[lang]="fr"</span></h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="blog.html">Blog</a>
+    <a href="contact.html" class="active">Contact</a>
+    <a href="rtl.html">RTL Test</a>
+  </nav>
+</header>
+
+<main>
+  <h2>Contact / Config Test <small style="font-size:14px;color:#888">(lang="fr")</small></h2>
+
+  <div class="config-panel">
+    <h3>window.BlakfyConfig — Live Editor</h3>
+    <label>linkRel</label>
+    <select id="cfgRel">
+      <option value="nofollow noopener">nofollow noopener (default)</option>
+      <option value="noopener">noopener (dofollow)</option>
+      <option value="sponsored noopener">sponsored noopener</option>
+    </select>
+    <label>linkAnchor (null = auto)</label>
+    <input id="cfgAnchor" type="text" placeholder="null" />
+    <label>trackingParam</label>
+    <input id="cfgTracking" type="text" placeholder="?ref=blakfy-footer" value="?ref=test-site" />
+    <div style="display:flex;gap:10px">
+      <button class="btn" onclick="applyConfig()">Apply + refresh()</button>
+      <button class="btn secondary" onclick="resetConfig()">Reset to defaults</button>
+    </div>
+  </div>
+
+  <div class="config-panel">
+    <h3>Manual Override Test</h3>
+    <label>window.__blakfyFooterLocale (force locale)</label>
+    <select id="forceLocale" onchange="setForceLocale(this.value)">
+      <option value="">— not set —</option>
+      <option value="tr">tr</option>
+      <option value="en">en</option>
+      <option value="de">de</option>
+      <option value="fr">fr</option>
+      <option value="ar">ar</option>
+      <option value="he">he</option>
+      <option value="ja">ja</option>
+    </select>
+    <button class="btn green" onclick="window.BlakfyFooter?.refresh(); log('refresh after locale override','event')">Refresh</button>
+  </div>
+</main>
+
+<div class="log-panel">
+  <h4>Console Log <button onclick="document.getElementById('logEntries').innerHTML=''">Clear</button></h4>
+  <div id="logEntries" style="flex:1;overflow-y:auto"></div>
+  <div class="status-bar" id="statusBar">Waiting...</div>
+</div>
+
+<script>
+  const entries = document.getElementById('logEntries');
+  const statusBar = document.getElementById('statusBar');
+  function log(msg, type = 'info') {
+    const d = document.createElement('div');
+    d.className = 'log-entry ' + type;
+    d.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+    entries.appendChild(d);
+    entries.scrollTop = entries.scrollHeight;
+  }
+  const _warn = console.warn.bind(console);
+  const _error = console.error.bind(console);
+  console.warn = (...a) => { _warn(...a); log('WARN: ' + a.join(' '), 'warn'); };
+  console.error = (...a) => { _error(...a); log('ERR: ' + a.join(' '), 'error'); };
+
+  function applyConfig() {
+    const anchor = document.getElementById('cfgAnchor').value.trim() || null;
+    const rel = document.getElementById('cfgRel').value;
+    const tracking = document.getElementById('cfgTracking').value.trim();
+    window.BlakfyConfig = { linkRel: rel, linkAnchor: anchor, trackingParam: tracking };
+    log('BlakfyConfig → rel:"' + rel + '" anchor:' + JSON.stringify(anchor) + ' tracking:"' + tracking + '"', 'event');
+    window.BlakfyFooter?.refresh();
+    log('refresh() called', 'info');
+    setTimeout(updateStatus, 50);
+  }
+
+  function resetConfig() {
+    delete window.BlakfyConfig;
+    log('BlakfyConfig deleted (reset to defaults)', 'warn');
+    window.BlakfyFooter?.refresh();
+    setTimeout(updateStatus, 50);
+  }
+
+  function setForceLocale(val) {
+    if (val) {
+      window.__blakfyFooterLocale = val;
+      log('__blakfyFooterLocale = "' + val + '"', 'event');
+    } else {
+      delete window.__blakfyFooterLocale;
+      log('__blakfyFooterLocale deleted', 'warn');
+    }
+  }
+
+  function updateStatus() {
+    const locale = window.BlakfyFooter?.getLocale() ?? '—';
+    const mount = document.getElementById('blakfy-kunye-mount');
+    const href = mount?.querySelector('a')?.href ?? '—';
+    statusBar.textContent = 'locale: ' + locale + ' | link href: ' + href.substring(0, 40);
+  }
+
+  const readyCheck = setInterval(() => {
+    if (window.BlakfyFooter) {
+      clearInterval(readyCheck);
+      log('BlakfyFooter ready v' + window.BlakfyFooter.version, 'info');
+      log('html[lang]="fr" → locale: ' + window.BlakfyFooter.getLocale(), 'info');
+      updateStatus();
+    }
+  }, 100);
+
+  new MutationObserver(() => updateStatus()).observe(document.body, { childList: true });
+</script>
+
+<script src="../dist/blakfy.min.js" defer></script>
+
+</body>
+</html>

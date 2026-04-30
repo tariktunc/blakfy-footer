@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blakfy Footer Test Site — Blog</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #222; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #1a1a2e; color: #fff; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+    header h1 { font-size: 18px; }
+    nav a { color: #ccc; text-decoration: none; margin-left: 20px; font-size: 14px; }
+    nav a:hover, nav a.active { color: #fff; }
+    .page-badge { background: #1a5c38; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 11px; margin-left: 12px; }
+    main { flex: 1; padding: 32px 24px; max-width: 900px; width: 100%; margin: 0 auto; }
+    h2 { margin-bottom: 16px; font-size: 22px; }
+    p { line-height: 1.7; color: #444; margin-bottom: 12px; }
+    .post { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .post h3 { font-size: 16px; margin-bottom: 8px; }
+    .post .meta { font-size: 12px; color: #999; margin-bottom: 10px; }
+    .spa-nav { background: #fff; border-radius: 8px; padding: 16px 20px; margin-bottom: 24px; border: 1px solid #e0e0e0; }
+    .spa-nav p { margin-bottom: 10px; font-size: 13px; color: #666; }
+    .spa-nav button { padding: 6px 12px; margin-right: 8px; border: 1px solid #ccc; background: #fff; border-radius: 4px; cursor: pointer; font-size: 12px; }
+    .spa-nav button:hover { background: #f0f0f0; }
+    .log-panel { position: fixed; right: 0; top: 60px; bottom: 0; width: 300px; background: #0d1117; color: #58d68d; font-family: monospace; font-size: 11px; overflow-y: auto; padding: 12px; border-left: 2px solid #30363d; z-index: 9999; display: flex; flex-direction: column; }
+    .log-panel h4 { color: #fff; margin-bottom: 8px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .log-panel h4 button { font-size: 10px; background: #21262d; border: 1px solid #30363d; color: #aaa; padding: 2px 6px; border-radius: 3px; cursor: pointer; }
+    .log-entry { padding: 3px 0; border-bottom: 1px solid #161b22; word-break: break-all; }
+    .log-entry.error { color: #f85149; }
+    .log-entry.warn { color: #d29922; }
+    .log-entry.info { color: #58d68d; }
+    .log-entry.event { color: #58a6ff; }
+    .status-bar { background: #161b22; padding: 6px 12px; font-size: 10px; color: #8b949e; border-top: 1px solid #30363d; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🧪 Blakfy Footer Test Site <span class="page-badge">html[lang]="de"</span></h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="blog.html" class="active">Blog</a>
+    <a href="contact.html">Contact</a>
+    <a href="rtl.html">RTL Test</a>
+  </nav>
+</header>
+
+<main>
+  <h2>Blog Page <small style="font-size:14px;color:#888">(lang="de" by default)</small></h2>
+
+  <div class="spa-nav">
+    <p>SPA Navigation Test — pushState URL changes:</p>
+    <button onclick="pushUrl('/blog/post-1', 'de')">Post 1 (DE)</button>
+    <button onclick="pushUrl('/blog/post-2', 'fr')">Post 2 (FR)</button>
+    <button onclick="pushUrl('/blog/post-3', 'ja')">Post 3 (JA)</button>
+    <button onclick="pushUrl('/blog', 'de')">Back (DE)</button>
+  </div>
+
+  <div class="post">
+    <h3>Testing MutationObserver Locale Detection</h3>
+    <div class="meta">April 30, 2025 · 3 min read</div>
+    <p>The footer auto-updates when <code>&lt;html lang&gt;</code> changes. This page starts with <code>lang="de"</code> — the footer should show German text immediately on load.</p>
+  </div>
+
+  <div class="post">
+    <h3>pushState Navigation Handling</h3>
+    <div class="meta">April 29, 2025 · 5 min read</div>
+    <p>When URL changes via <code>history.pushState</code>, the footer re-detects locale from URL path segments like <code>/tr/</code>, <code>/de/</code>, etc. Use the buttons above to test this.</p>
+  </div>
+
+  <div class="post">
+    <h3>Zero-Config CDN Deployment</h3>
+    <div class="meta">April 28, 2025 · 2 min read</div>
+    <p>A single <code>&lt;script&gt;</code> tag — no build step, no npm install, no configuration. Push to <code>main</code> and all host sites update within 12 hours via jsDelivr CDN cache.</p>
+  </div>
+</main>
+
+<div class="log-panel">
+  <h4>Console Log <button onclick="document.getElementById('logEntries').innerHTML=''">Clear</button></h4>
+  <div id="logEntries" style="flex:1;overflow-y:auto"></div>
+  <div class="status-bar" id="statusBar">Waiting...</div>
+</div>
+
+<script>
+  const entries = document.getElementById('logEntries');
+  const statusBar = document.getElementById('statusBar');
+  function log(msg, type = 'info') {
+    const d = document.createElement('div');
+    d.className = 'log-entry ' + type;
+    d.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+    entries.appendChild(d);
+    entries.scrollTop = entries.scrollHeight;
+  }
+  const _warn = console.warn.bind(console);
+  const _error = console.error.bind(console);
+  console.warn = (...a) => { _warn(...a); log('WARN: ' + a.join(' '), 'warn'); };
+  console.error = (...a) => { _error(...a); log('ERR: ' + a.join(' '), 'error'); };
+
+  function pushUrl(path, lang) {
+    history.pushState({}, '', path);
+    document.documentElement.lang = lang;
+    log('pushState → ' + path + ' | lang → ' + lang, 'event');
+    setTimeout(updateStatus, 200);
+  }
+
+  function updateStatus() {
+    const locale = window.BlakfyFooter?.getLocale() ?? '—';
+    const mount = document.getElementById('blakfy-kunye-mount') ? 'ok' : 'MISSING';
+    statusBar.textContent = 'locale: ' + locale + ' | url: ' + location.pathname + ' | mount: ' + mount;
+  }
+
+  const readyCheck = setInterval(() => {
+    if (window.BlakfyFooter) {
+      clearInterval(readyCheck);
+      log('BlakfyFooter ready v' + window.BlakfyFooter.version, 'info');
+      log('html[lang]: ' + document.documentElement.lang + ' → locale: ' + window.BlakfyFooter.getLocale(), 'info');
+      updateStatus();
+    }
+  }, 100);
+
+  new MutationObserver(() => updateStatus()).observe(document.body, { childList: true });
+  window.addEventListener('popstate', () => { log('popstate fired', 'event'); updateStatus(); });
+</script>
+
+<script src="../dist/blakfy.min.js" defer></script>
+
+</body>
+</html>
