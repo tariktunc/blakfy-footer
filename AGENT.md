@@ -191,7 +191,7 @@ window.dispatchEvent(new Event('blakfy:refresh'));
 
 ```js
 window.BlakfyFooter.getLocale()  // → "en"
-window.BlakfyFooter.version      // → "2.1.0"
+window.BlakfyFooter.version      // → "2.2.0"
 window.BlakfyFooter.refresh()    // re-detect locale + re-render
 window.BlakfyFooter.destroy()    // remove footer + styles
 window.BlakfyFooter.init()       // re-inject (after destroy)

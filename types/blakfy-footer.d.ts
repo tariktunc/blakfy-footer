@@ -51,7 +51,7 @@ export interface BlakfyFooterAPI {
   getLocale(): BlakfyLocale;
 
   /**
-   * Script version string (e.g. `"2.1.0"`).
+   * Script version string (e.g. `"2.2.0"`).
    */
   readonly version: '2.2.0' | string;
 }

@@ -277,7 +277,7 @@ Script yüklendikten sonra `window.BlakfyFooter` şunları sunar:
 | `destroy()`   | Footer'ı, stilleri kaldır ve tüm observer'ları ayır          |
 | `refresh()`   | Locale'i yeniden algıla ve render et                          |
 | `getLocale()` | Aktif locale kodunu döndürür                                  |
-| `version`     | Script versiyon string'i (`"2.1.0"`)                          |
+| `version`     | Script versiyon string'i (`"2.2.0"`)                          |
 
 Geriye uyumluluk için eski global'ler korunmuştur: `window.initBlakfyFooter`, `window.getBlakfyFooterLocale`.
 

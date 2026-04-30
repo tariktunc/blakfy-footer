@@ -281,7 +281,7 @@ After load, `window.BlakfyFooter` exposes:
 | `destroy()`   | Remove footer, styles, and detach all observers               |
 | `refresh()`   | Re-detect locale and re-render                                |
 | `getLocale()` | Returns the currently active locale code                      |
-| `version`     | Script version string (`"2.1.0"`)                             |
+| `version`     | Script version string (`"2.2.0"`)                             |
 
 Legacy globals are preserved: `window.initBlakfyFooter`, `window.getBlakfyFooterLocale`.
 
