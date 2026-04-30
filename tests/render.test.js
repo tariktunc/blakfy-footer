@@ -35,6 +35,13 @@ describe('injectStyles', () => {
     expect(css).toContain('prefers-color-scheme:dark');
     expect(css).toContain('#999');
   });
+
+  it('includes separator border in light and dark mode', () => {
+    injectStyles();
+    const css = document.getElementById(STYLE_ID)?.textContent ?? '';
+    expect(css).toContain('rgba(0,0,0,.08)');
+    expect(css).toContain('rgba(255,255,255,.08)');
+  });
 });
 
 describe('renderFooter', () => {
