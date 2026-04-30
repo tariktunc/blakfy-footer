@@ -53,7 +53,7 @@ export interface BlakfyFooterAPI {
   /**
    * Script version string (e.g. `"2.1.0"`).
    */
-  readonly version: string;
+  readonly version: '2.2.0' | string;
 }
 
 export interface BlakfyFooterConfig {

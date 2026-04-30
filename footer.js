@@ -1,16 +1,42 @@
+"use strict";
 (() => {
+  // src/utils.js
+  function escapeAttr(s) {
+    return (typeof s === "string" ? s : "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function escapeHtml(s) {
+    return (typeof s === "string" ? s : "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function sanitizeTrackingParam(raw) {
+    if (!raw || typeof raw !== "string") return "";
+    const SAFE = /^[/?#][A-Za-z0-9\-._~:@!$&'()*+,;=%#/?[\]]*$/;
+    if (!SAFE.test(raw)) return "";
+    if (/^[a-zA-Z][a-zA-Z0-9+\-.]*:/.test(raw)) return "";
+    try {
+      const url = new URL("https://blakfy.com" + raw);
+      if (url.origin !== "https://blakfy.com") return "";
+    } catch {
+      return "";
+    }
+    return raw;
+  }
+  var RTL_LOCALES = /* @__PURE__ */ new Set(["ar", "he"]);
+
   // src/translations.js
-  var linkDomain = (homeUrl, domain) => `<a href="${homeUrl}" rel="noopener" style="color:inherit;text-decoration:none">${domain}</a>`;
+  var linkDomain = (homeUrl, domain) => `<a href="${escapeAttr(homeUrl)}" rel="noopener" style="color:inherit;text-decoration:none"><bdi>${escapeHtml(domain)}</bdi></a>`;
   var translations = {
     tr: ({ year, domain, homeUrl, blakfyLink }) => `\xA9 ${year} ${linkDomain(homeUrl, domain)}. T\xFCm Haklar\u0131 Sakl\u0131d\u0131r. Bu site ${blakfyLink} taraf\u0131ndan olu\u015Fturuldu.`,
     en: ({ year, domain, homeUrl, blakfyLink }) => `\xA9 ${year} ${linkDomain(homeUrl, domain)}. All Rights Reserved. This site was created by ${blakfyLink}.`,
     de: ({ year, domain, homeUrl, blakfyLink }) => `\xA9 ${year} ${linkDomain(homeUrl, domain)}. Alle Rechte vorbehalten. Diese Website wurde von ${blakfyLink} erstellt.`,
     fr: ({ year, domain, homeUrl, blakfyLink }) => `\xA9 ${year} ${linkDomain(homeUrl, domain)}. Tous droits r\xE9serv\xE9s. Ce site a \xE9t\xE9 cr\xE9\xE9 par ${blakfyLink}.`,
     zh: ({ year, domain, homeUrl, blakfyLink }) => `\xA9 ${year} ${linkDomain(homeUrl, domain)}\u3002\u7248\u6743\u6240\u6709\u3002\u672C\u7F51\u7AD9\u7531 ${blakfyLink} \u521B\u5EFA\u3002`,
-    he: ({ year, domain, homeUrl, blakfyLink }) => `\xA9 ${year} ${linkDomain(homeUrl, domain)}. \u05DB\u05DC \u05D4\u05D6\u05DB\u05D5\u05D9\u05D5\u05EA \u05E9\u05DE\u05D5\u05E8\u05D5\u05EA. \u05D0\u05EA\u05E8 \u05D6\u05D4 \u05E0\u05D5\u05E6\u05E8 \u05E2\u05DC \u05D9\u05D3\u05D9 ${blakfyLink}.`,
+    // RTL: wrap © + year in dir="ltr" so bidi algorithm keeps them in correct order.
+    // blakfyLink anchor ('Blakfy', 'Blakfy Studio' …) is Latin script — render.js adds dir="ltr" to the <a>.
+    he: ({ year, domain, homeUrl, blakfyLink }) => `<span dir="ltr">\xA9 ${year}</span> ${linkDomain(homeUrl, domain)}. \u05DB\u05DC \u05D4\u05D6\u05DB\u05D5\u05D9\u05D5\u05EA \u05E9\u05DE\u05D5\u05E8\u05D5\u05EA. \u05D0\u05EA\u05E8 \u05D6\u05D4 \u05E0\u05D5\u05E6\u05E8 \u05E2\u05DC \u05D9\u05D3\u05D9 ${blakfyLink}.`,
     ja: ({ year, domain, homeUrl, blakfyLink }) => `\xA9 ${year} ${linkDomain(homeUrl, domain)}\u3002\u3059\u3079\u3066\u306E\u6A29\u5229\u3092\u4FDD\u6709\u3002\u3053\u306E\u30A6\u30A7\u30D6\u30B5\u30A4\u30C8\u306F ${blakfyLink} \u306B\u3088\u3063\u3066\u4F5C\u6210\u3055\u308C\u307E\u3057\u305F\u3002`,
     ru: ({ year, domain, homeUrl, blakfyLink }) => `\xA9 ${year} ${linkDomain(homeUrl, domain)}. \u0412\u0441\u0435 \u043F\u0440\u0430\u0432\u0430 \u0437\u0430\u0449\u0438\u0449\u0435\u043D\u044B. \u042D\u0442\u043E\u0442 \u0441\u0430\u0439\u0442 \u0441\u043E\u0437\u0434\u0430\u043D ${blakfyLink}.`,
-    ar: ({ year, domain, homeUrl, blakfyLink }) => `\xA9 ${year} ${linkDomain(homeUrl, domain)}. \u062C\u0645\u064A\u0639 \u0627\u0644\u062D\u0642\u0648\u0642 \u0645\u062D\u0641\u0648\u0638\u0629. \u062A\u0645 \u0625\u0646\u0634\u0627\u0621 \u0647\u0630\u0627 \u0627\u0644\u0645\u0648\u0642\u0639 \u0628\u0648\u0627\u0633\u0637\u0629 ${blakfyLink}.`,
+    // RTL: same pattern as Hebrew.
+    ar: ({ year, domain, homeUrl, blakfyLink }) => `<span dir="ltr">\xA9 ${year}</span> ${linkDomain(homeUrl, domain)}. \u062C\u0645\u064A\u0639 \u0627\u0644\u062D\u0642\u0648\u0642 \u0645\u062D\u0641\u0648\u0638\u0629. \u062A\u0645 \u0625\u0646\u0634\u0627\u0621 \u0647\u0630\u0627 \u0627\u0644\u0645\u0648\u0642\u0639 \u0628\u0648\u0627\u0633\u0637\u0629 ${blakfyLink}.`,
     es: ({ year, domain, homeUrl, blakfyLink }) => `\xA9 ${year} ${linkDomain(homeUrl, domain)}. Todos los derechos reservados. Este sitio fue creado por ${blakfyLink}.`,
     it: ({ year, domain, homeUrl, blakfyLink }) => `\xA9 ${year} ${linkDomain(homeUrl, domain)}. Tutti i diritti riservati. Questo sito \xE8 stato creato da ${blakfyLink}.`,
     pt: ({ year, domain, homeUrl, blakfyLink }) => `\xA9 ${year} ${linkDomain(homeUrl, domain)}. Todos os direitos reservados. Este site foi criado por ${blakfyLink}.`,
@@ -58,7 +84,7 @@
     try {
       const params = new URLSearchParams(window.location.search);
       return params.get("lang") || params.get("locale") || null;
-    } catch (_) {
+    } catch {
       return null;
     }
   }
@@ -86,7 +112,7 @@
         const val = window.localStorage.getItem(k);
         if (val) return val;
       }
-    } catch (_) {
+    } catch {
       return null;
     }
     return null;
@@ -110,7 +136,7 @@
       let raw = null;
       try {
         raw = parser();
-      } catch (_) {
+      } catch {
         raw = null;
       }
       if (raw) return normalizeLocale(raw);
@@ -162,8 +188,11 @@
     document.head.appendChild(style);
   }
   function buildBlakfyLink(anchor, rel, trackingParam) {
-    const href = "https://blakfy.com" + (trackingParam || "");
-    return `<a href="${href}" target="_blank" rel="${rel}" style="color:inherit;text-decoration:none">${anchor}</a>`;
+    const safeSuffix = sanitizeTrackingParam(trackingParam);
+    const href = escapeAttr("https://blakfy.com" + safeSuffix);
+    const safeRel = escapeAttr(rel);
+    const safeAnchor = escapeHtml(anchor);
+    return `<a href="${href}" target="_blank" rel="${safeRel}" dir="ltr" style="color:inherit;text-decoration:none">${safeAnchor}</a>`;
   }
   function renderFooter(locale) {
     if (typeof document === "undefined" || !document.body) return;
@@ -171,14 +200,18 @@
     if (existing) existing.remove();
     const config = getConfig();
     const year = (/* @__PURE__ */ new Date()).getFullYear();
-    const domain = window.location.hostname.replace(/^www\./, "");
-    const homeUrl = "https://" + domain;
+    const hostname = (window.location.hostname || "").replace(/^www\./, "");
+    const domain = hostname || window.location.host || "localhost";
+    const homeUrl = "https://" + (window.location.hostname || domain);
     const anchor = pickAnchor(domain, config);
     const blakfyLink = buildBlakfyLink(anchor, config.linkRel, config.trackingParam);
     const template = translations[locale] || translations[DEFAULT_LOCALE];
     const content = template({ year, domain, homeUrl, blakfyLink });
     const div = document.createElement("div");
     div.id = MOUNT_ID;
+    div.setAttribute("role", "contentinfo");
+    div.setAttribute("aria-label", "Site attribution");
+    div.setAttribute("dir", RTL_LOCALES.has(locale) ? "rtl" : "ltr");
     div.innerHTML = content;
     document.body.appendChild(div);
   }
@@ -200,7 +233,8 @@
         rafId = null;
         try {
           onChange();
-        } catch (_) {
+        } catch (e) {
+          if (typeof console !== "undefined") console.warn("[BlakfyFooter] refresh error:", e);
         }
       });
     };
@@ -264,7 +298,9 @@
     }
   }
   function refresh() {
-    state.currentLocale = detectLocale();
+    const newLocale = detectLocale();
+    if (newLocale === state.currentLocale) return;
+    state.currentLocale = newLocale;
     renderFooter(state.currentLocale);
   }
   function destroy() {
@@ -283,7 +319,7 @@
     } else {
       init();
     }
-    window.BlakfyFooter = { init, destroy, refresh, getLocale, version: "2.1.0" };
+    window.BlakfyFooter = { init, destroy, refresh, getLocale, version: "2.2.0" };
     window.initBlakfyFooter = init;
     window.getBlakfyFooterLocale = detectLocale;
   }

@@ -1,5 +1,9 @@
+import { escapeAttr, escapeHtml } from './utils.js';
+
+// <bdi> isolates domain text from surrounding bidi context — safe for both LTR and RTL pages.
+// escapeAttr/escapeHtml guard against malformed hostname injection.
 const linkDomain = (homeUrl, domain) =>
-  `<a href="${homeUrl}" rel="noopener" style="color:inherit;text-decoration:none">${domain}</a>`;
+  `<a href="${escapeAttr(homeUrl)}" rel="noopener" style="color:inherit;text-decoration:none"><bdi>${escapeHtml(domain)}</bdi></a>`;
 
 export const translations = {
   tr: ({ year, domain, homeUrl, blakfyLink }) =>
@@ -17,8 +21,10 @@ export const translations = {
   zh: ({ year, domain, homeUrl, blakfyLink }) =>
     `© ${year} ${linkDomain(homeUrl, domain)}。版权所有。本网站由 ${blakfyLink} 创建。`,
 
+  // RTL: wrap © + year in dir="ltr" so bidi algorithm keeps them in correct order.
+  // blakfyLink anchor ('Blakfy', 'Blakfy Studio' …) is Latin script — render.js adds dir="ltr" to the <a>.
   he: ({ year, domain, homeUrl, blakfyLink }) =>
-    `© ${year} ${linkDomain(homeUrl, domain)}. כל הזכויות שמורות. אתר זה נוצר על ידי ${blakfyLink}.`,
+    `<span dir="ltr">© ${year}</span> ${linkDomain(homeUrl, domain)}. כל הזכויות שמורות. אתר זה נוצר על ידי ${blakfyLink}.`,
 
   ja: ({ year, domain, homeUrl, blakfyLink }) =>
     `© ${year} ${linkDomain(homeUrl, domain)}。すべての権利を保有。このウェブサイトは ${blakfyLink} によって作成されました。`,
@@ -26,8 +32,9 @@ export const translations = {
   ru: ({ year, domain, homeUrl, blakfyLink }) =>
     `© ${year} ${linkDomain(homeUrl, domain)}. Все права защищены. Этот сайт создан ${blakfyLink}.`,
 
+  // RTL: same pattern as Hebrew.
   ar: ({ year, domain, homeUrl, blakfyLink }) =>
-    `© ${year} ${linkDomain(homeUrl, domain)}. جميع الحقوق محفوظة. تم إنشاء هذا الموقع بواسطة ${blakfyLink}.`,
+    `<span dir="ltr">© ${year}</span> ${linkDomain(homeUrl, domain)}. جميع الحقوق محفوظة. تم إنشاء هذا الموقع بواسطة ${blakfyLink}.`,
 
   es: ({ year, domain, homeUrl, blakfyLink }) =>
     `© ${year} ${linkDomain(homeUrl, domain)}. Todos los derechos reservados. Este sitio fue creado por ${blakfyLink}.`,

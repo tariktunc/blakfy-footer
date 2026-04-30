@@ -16,8 +16,8 @@ function attachObservers(onChange) {
       rafId = null;
       try {
         onChange();
-      } catch (_) {
-        /* noop */
+      } catch (e) {
+        if (typeof console !== 'undefined') console.warn('[BlakfyFooter] refresh error:', e);
       }
     });
   };

@@ -1,0 +1,20 @@
+# blakfy-footer
+
+> A CDN-served vanilla JavaScript footer script that appends a multilingual attribution
+> line to document.body. Auto-detects language from 19 locales including Arabic (RTL) and Hebrew (RTL).
+> No runtime dependencies. Zero configuration required. Single script tag install.
+
+## Docs
+
+- [AI Agent install guide](https://raw.githubusercontent.com/tariktunc/blakfy-footer/main/AGENT.md): Step-by-step installation for all frameworks — Next.js, Nuxt, SvelteKit, Astro, Remix, Vue, vanilla HTML. Includes framework detection commands and verification steps.
+- [Full README](https://raw.githubusercontent.com/tariktunc/blakfy-footer/main/README.md): Complete documentation — framework guides, public API, configuration options, browser compatibility, troubleshooting, SEO compliance notes.
+- [TypeScript types](https://raw.githubusercontent.com/tariktunc/blakfy-footer/main/types/blakfy-footer.d.ts): Type declarations for BlakfyFooterAPI, BlakfyFooterConfig, BlakfyLocale, and Window augmentation.
+- [Changelog](https://raw.githubusercontent.com/tariktunc/blakfy-footer/main/CHANGELOG.md): Version history.
+
+## Optional
+
+- [Source: locale detection](https://raw.githubusercontent.com/tariktunc/blakfy-footer/main/src/locale.js): 8-layer locale detection — manual override, html lang, Next.js __NEXT_DATA__, URL path, URL query, cookies, localStorage, navigator.
+- [Source: render](https://raw.githubusercontent.com/tariktunc/blakfy-footer/main/src/render.js): renderFooter() — builds the footer DOM element with RTL support, ARIA, and XSS-safe escaping.
+- [Source: config](https://raw.githubusercontent.com/tariktunc/blakfy-footer/main/src/config.js): getConfig() merges window.BlakfyConfig with defaults; pickAnchor() for deterministic anchor diversification.
+- [Source: utils](https://raw.githubusercontent.com/tariktunc/blakfy-footer/main/src/utils.js): escapeAttr, escapeHtml, sanitizeTrackingParam — shared security helpers.
+- [Source: observers](https://raw.githubusercontent.com/tariktunc/blakfy-footer/main/src/observers.js): MutationObserver on html[lang], pushState/replaceState patches, popstate and blakfy:refresh event listeners.

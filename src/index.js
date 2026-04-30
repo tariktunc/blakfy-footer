@@ -22,7 +22,9 @@ function init() {
 }
 
 function refresh() {
-  state.currentLocale = detectLocale();
+  const newLocale = detectLocale();
+  if (newLocale === state.currentLocale) return;
+  state.currentLocale = newLocale;
   renderFooter(state.currentLocale);
 }
 
@@ -44,7 +46,7 @@ if (typeof window !== 'undefined') {
   } else {
     init();
   }
-  window.BlakfyFooter = { init, destroy, refresh, getLocale, version: '2.1.0' };
+  window.BlakfyFooter = { init, destroy, refresh, getLocale, version: '2.2.0' };
   // Legacy globals (geriye uyumluluk):
   window.initBlakfyFooter = init;
   window.getBlakfyFooterLocale = detectLocale;

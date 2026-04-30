@@ -39,7 +39,7 @@ function fromUrlQuery() {
   try {
     const params = new URLSearchParams(window.location.search);
     return params.get('lang') || params.get('locale') || null;
-  } catch (_) {
+  } catch {
     return null;
   }
 }
@@ -69,7 +69,7 @@ function fromLocalStorage() {
       const val = window.localStorage.getItem(k);
       if (val) return val;
     }
-  } catch (_) {
+  } catch {
     return null;
   }
   return null;
@@ -100,7 +100,7 @@ export function detectLocale() {
     let raw = null;
     try {
       raw = parser();
-    } catch (_) {
+    } catch {
       raw = null;
     }
     if (raw) return normalizeLocale(raw);

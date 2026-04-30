@@ -1,13 +1,27 @@
 {
   "name": "blakfy-footer",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
+  "type": "module",
   "description": "Blakfy multilingual footer/künye script — auto-updates via jsDelivr CDN",
   "scripts": {
     "build": "esbuild src/index.js --bundle --format=iife --outfile=dist/blakfy.js && esbuild src/index.js --bundle --format=iife --minify --outfile=dist/blakfy.min.js && esbuild src/index.js --bundle --format=iife --outfile=footer.js",
-    "dev": "esbuild src/index.js --bundle --format=iife --outfile=dist/blakfy.js --watch"
+    "dev": "esbuild src/index.js --bundle --format=iife --outfile=dist/blakfy.js --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "typecheck": "tsc --noEmit",
+    "version:bump": "node scripts/bump-version.js"
   },
   "devDependencies": {
-    "esbuild": "^0.24.2"
+    "@eslint/js": "^9.14.0",
+    "@vitest/coverage-v8": "^2.1.0",
+    "esbuild": "^0.24.2",
+    "eslint": "^9.14.0",
+    "jsdom": "^25.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
   }
 }
