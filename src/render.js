@@ -8,6 +8,7 @@ const MOUNT_ID = 'blakfy-kunye-mount';
 const CSS = `
 #blakfy-kunye-mount{text-align:center;padding:10px;color:#666;font-size:14px;font-family:inherit;width:100%;box-sizing:border-box}
 #blakfy-kunye-mount a{color:inherit;text-decoration:none}
+@media(prefers-color-scheme:dark){#blakfy-kunye-mount{color:#999}}
 @media(max-width:768px){#blakfy-kunye-mount{font-size:10px;padding:8px}}
 `;
 

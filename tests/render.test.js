@@ -28,6 +28,13 @@ describe('injectStyles', () => {
     injectStyles();
     expect(document.querySelectorAll('#' + STYLE_ID).length).toBe(1);
   });
+
+  it('includes dark mode color rule', () => {
+    injectStyles();
+    const css = document.getElementById(STYLE_ID)?.textContent ?? '';
+    expect(css).toContain('prefers-color-scheme:dark');
+    expect(css).toContain('#999');
+  });
 });
 
 describe('renderFooter', () => {
