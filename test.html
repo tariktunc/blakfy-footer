@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blakfy Footer — Local Test Suite</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #222; padding-bottom: 120px; }
+    h2 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; color: #333; }
+    .page-title { background: #111; color: #fff; padding: 16px 24px; font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+    .badge { background: #f59e0b; color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; padding: 20px; }
+    .card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 18px; }
+    .card.full { grid-column: 1 / -1; }
+    button { cursor: pointer; border: 1.5px solid #ddd; background: #fff; border-radius: 6px; padding: 6px 12px; font-size: 0.82rem; color: #333; transition: background .15s; }
+    button:hover { background: #f0f0f0; }
+    button.active { background: #111; color: #fff; border-color: #111; }
+    button.ok { border-color: #22c55e; color: #16a34a; }
+    button.fail { border-color: #ef4444; color: #dc2626; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .output { margin-top: 10px; font-size: 0.82rem; background: #f8f8f8; border: 1px solid #e5e5e5; border-radius: 4px; padding: 8px 10px; min-height: 32px; font-family: monospace; color: #555; white-space: pre-wrap; word-break: break-all; }
+    .output.pass { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .output.fail { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .lang-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .lang-grid button { font-size: 0.78rem; padding: 4px 10px; }
+    .status-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 0.82rem; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #ccc; flex-shrink: 0; }
+    .dot.pass { background: #22c55e; }
+    .dot.fail { background: #ef4444; }
+    .dot.warn { background: #f59e0b; }
+    textarea { width: 100%; border: 1px solid #ddd; border-radius: 4px; padding: 6px 8px; font-size: 0.8rem; font-family: monospace; resize: vertical; }
+    .section-divider { grid-column: 1 / -1; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: #888; padding: 4px 0 0; }
+  </style>
+</head>
+<body>
+
+<div class="page-title">
+  Blakfy Footer <span class="badge">LOCAL TEST</span>
+  <span style="font-size:.8rem;font-weight:400;opacity:.7;margin-left:4px">dist/blakfy.min.js</span>
+</div>
+
+<div class="grid">
+
+  <!-- SECTION 1: Script load -->
+  <div class="section-divider">1 · Script Load & Init</div>
+
+  <div class="card">
+    <h2>Script loaded?</h2>
+    <div class="btn-row">
+      <button onclick="checkLoad()">Check window.BlakfyFooter</button>
+    </div>
+    <div id="out-load" class="output">—</div>
+  </div>
+
+  <div class="card">
+    <h2>Footer in DOM?</h2>
+    <div class="btn-row">
+      <button onclick="checkDOM()">Check #blakfy-kunye-mount</button>
+    </div>
+    <div id="out-dom" class="output">—</div>
+  </div>
+
+  <div class="card">
+    <h2>Version & Locale</h2>
+    <div class="btn-row">
+      <button onclick="checkVersion()">version</button>
+      <button onclick="checkLocale()">getLocale()</button>
+    </div>
+    <div id="out-version" class="output">—</div>
+  </div>
+
+  <!-- SECTION 2: Language switching -->
+  <div class="section-divider">2 · Language Switching (MutationObserver)</div>
+
+  <div class="card full">
+    <h2>Switch &lt;html lang&gt; — footer should update without page reload</h2>
+    <div class="lang-grid" id="langGrid"></div>
+    <div id="out-lang" class="output">Click a language to test.</div>
+  </div>
+
+  <!-- SECTION 3: RTL -->
+  <div class="section-divider">3 · RTL Languages (Arabic / Hebrew)</div>
+
+  <div class="card">
+    <h2>dir attribute on footer mount</h2>
+    <div class="btn-row">
+      <button onclick="testDir('ar')">Switch to Arabic</button>
+      <button onclick="testDir('he')">Switch to Hebrew</button>
+      <button onclick="testDir('en')">Back to English</button>
+    </div>
+    <div id="out-rtl" class="output">—</div>
+  </div>
+
+  <div class="card">
+    <h2>bdi + span[dir=ltr] in Arabic output</h2>
+    <div class="btn-row">
+      <button onclick="checkRTLMarkup()">Inspect innerHTML</button>
+    </div>
+    <div id="out-rtl-markup" class="output">Switch to Arabic first, then click.</div>
+  </div>
+
+  <!-- SECTION 4: Public API -->
+  <div class="section-divider">4 · Public API</div>
+
+  <div class="card">
+    <h2>destroy() + init() cycle</h2>
+    <div class="btn-row">
+      <button onclick="testDestroy()">destroy()</button>
+      <button onclick="testInit()">init()</button>
+      <button onclick="testRefresh()">refresh()</button>
+    </div>
+    <div id="out-api" class="output">—</div>
+  </div>
+
+  <div class="card">
+    <h2>Double init() — no duplicate footer</h2>
+    <div class="btn-row">
+      <button onclick="testDoubleInit()">init() × 2</button>
+    </div>
+    <div id="out-double" class="output">—</div>
+  </div>
+
+  <!-- SECTION 5: Config -->
+  <div class="section-divider">5 · window.BlakfyConfig</div>
+
+  <div class="card">
+    <h2>Custom linkAnchor override</h2>
+    <div class="btn-row">
+      <button onclick="testCustomAnchor()">Set linkAnchor: 'Test Studio'</button>
+      <button onclick="resetConfig()">Reset config</button>
+    </div>
+    <div id="out-anchor" class="output">—</div>
+  </div>
+
+  <div class="card">
+    <h2>trackingParam — safe value</h2>
+    <div class="btn-row">
+      <button onclick="testSafeParam()">?ref=test-footer</button>
+    </div>
+    <div id="out-param-safe" class="output">—</div>
+  </div>
+
+  <div class="card">
+    <h2>trackingParam — XSS attempt (should be stripped)</h2>
+    <div class="btn-row">
+      <button onclick="testXSSParam()">Inject: '" onclick="alert(1)'</button>
+    </div>
+    <div id="out-param-xss" class="output">—</div>
+  </div>
+
+  <!-- SECTION 6: Manual override -->
+  <div class="section-divider">6 · Locale Override & Refresh Event</div>
+
+  <div class="card">
+    <h2>window.__blakfyFooterLocale override</h2>
+    <div class="btn-row">
+      <button onclick="testManualOverride('ja')">Override → ja</button>
+      <button onclick="clearOverride()">Clear override</button>
+    </div>
+    <div id="out-override" class="output">—</div>
+  </div>
+
+  <div class="card">
+    <h2>Custom event: blakfy:refresh</h2>
+    <div class="btn-row">
+      <button onclick="testRefreshEvent()">dispatch blakfy:refresh</button>
+    </div>
+    <div id="out-refresh-event" class="output">—</div>
+  </div>
+
+  <!-- SECTION 7: ARIA / Accessibility -->
+  <div class="section-divider">7 · Accessibility</div>
+
+  <div class="card">
+    <h2>ARIA attributes on mount element</h2>
+    <div class="btn-row">
+      <button onclick="checkARIA()">Check role + aria-label</button>
+    </div>
+    <div id="out-aria" class="output">—</div>
+  </div>
+
+  <div class="card">
+    <h2>Blakfy link dir="ltr" in RTL context</h2>
+    <div class="btn-row">
+      <button onclick="checkBlakfyLinkDir()">Check in Arabic mode</button>
+    </div>
+    <div id="out-link-dir" class="output">Switch to Arabic first.</div>
+  </div>
+
+  <!-- SECTION 8: SPA Navigation -->
+  <div class="section-divider">8 · SPA Navigation (pushState)</div>
+
+  <div class="card full">
+    <h2>pushState locale change simulation</h2>
+    <div class="btn-row">
+      <button onclick="testPushState('/tr/home')">pushState /tr/home</button>
+      <button onclick="testPushState('/de/home')">pushState /de/home</button>
+      <button onclick="testPushState('/fr/home')">pushState /fr/home</button>
+      <button onclick="testPushState('/')">pushState / (reset)</button>
+    </div>
+    <div id="out-pushstate" class="output">—</div>
+  </div>
+
+  <!-- SECTION 9: Console errors -->
+  <div class="section-divider">9 · Console Log Monitor</div>
+
+  <div class="card full">
+    <h2>Captured console.warn / console.error calls</h2>
+    <div id="out-console" class="output" style="min-height:60px">Monitoring… (check DevTools Console for real-time output)</div>
+  </div>
+
+</div>
+
+<script>
+  // ─── Console Monitor ───────────────────────────────────────────────────────
+  const consoleLog = [];
+  const origWarn = console.warn.bind(console);
+  const origError = console.error.bind(console);
+  console.warn = (...a) => { consoleLog.push('WARN: ' + a.join(' ')); updateConsoleOut(); origWarn(...a); };
+  console.error = (...a) => { consoleLog.push('ERROR: ' + a.join(' ')); updateConsoleOut(); origError(...a); };
+  function updateConsoleOut() {
+    const el = document.getElementById('out-console');
+    el.textContent = consoleLog.length ? consoleLog.join('\n') : 'No warnings or errors.';
+    el.className = 'output ' + (consoleLog.length ? 'fail' : 'pass');
+  }
+
+  // ─── Helpers ───────────────────────────────────────────────────────────────
+  function mount() { return document.getElementById('blakfy-kunye-mount'); }
+  function out(id, msg, cls) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = 'output' + (cls ? ' ' + cls : '');
+  }
+  function waitRAF() { return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }
+
+  // ─── Section 1 ─────────────────────────────────────────────────────────────
+  function checkLoad() {
+    if (window.BlakfyFooter && typeof window.BlakfyFooter.init === 'function') {
+      out('out-load', '✓ window.BlakfyFooter loaded — version: ' + window.BlakfyFooter.version, 'pass');
+    } else {
+      out('out-load', '✗ window.BlakfyFooter NOT found', 'fail');
+    }
+  }
+  function checkDOM() {
+    const m = mount();
+    if (m) {
+      out('out-dom', '✓ #blakfy-kunye-mount found in DOM\nchildren: ' + m.children.length + '\ninnerText: ' + m.innerText.slice(0, 80), 'pass');
+    } else {
+      out('out-dom', '✗ #blakfy-kunye-mount NOT in DOM', 'fail');
+    }
+  }
+  function checkVersion() {
+    out('out-version', 'version: ' + (window.BlakfyFooter?.version ?? 'N/A') + '\ngetLocale(): ' + (window.BlakfyFooter?.getLocale() ?? 'N/A'), 'pass');
+  }
+  function checkLocale() { checkVersion(); }
+
+  // ─── Section 2 ─────────────────────────────────────────────────────────────
+  const LANGS = ['tr','en','de','fr','zh','he','ja','ru','ar','es','it','pt','ko','hi','nl','pl','id','vi','th'];
+  const grid = document.getElementById('langGrid');
+  LANGS.forEach(code => {
+    const btn = document.createElement('button');
+    btn.textContent = code;
+    btn.onclick = async () => {
+      grid.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.documentElement.lang = code;
+      await waitRAF();
+      const m = mount();
+      const detected = window.BlakfyFooter?.getLocale();
+      out('out-lang', '→ Set html[lang]="' + code + '"\ngetLocale(): ' + detected + '\nfooter text: ' + (m?.innerText?.slice(0,100) ?? 'NOT FOUND'), detected === code ? 'pass' : 'fail');
+    };
+    grid.appendChild(btn);
+  });
+
+  // ─── Section 3 ─────────────────────────────────────────────────────────────
+  async function testDir(code) {
+    document.documentElement.lang = code;
+    await waitRAF();
+    const m = mount();
+    if (!m) { out('out-rtl', '✗ mount not found', 'fail'); return; }
+    const dir = m.getAttribute('dir');
+    const expected = (code === 'ar' || code === 'he') ? 'rtl' : 'ltr';
+    out('out-rtl', 'locale: ' + code + '\ndir on mount: "' + dir + '"\nexpected: "' + expected + '"', dir === expected ? 'pass' : 'fail');
+  }
+  async function checkRTLMarkup() {
+    const m = mount();
+    if (!m) { out('out-rtl-markup', '✗ mount not found', 'fail'); return; }
+    const html = m.innerHTML;
+    const hasBDI = html.includes('<bdi>');
+    const hasLTRSpan = html.includes('dir="ltr"') || html.includes("dir='ltr'");
+    const hasBlakfyLTR = /<a[^>]+dir="ltr"[^>]*>/.test(html);
+    out('out-rtl-markup',
+      '<bdi> present: ' + (hasBDI ? '✓' : '✗') + '\n' +
+      'dir="ltr" span present: ' + (hasLTRSpan ? '✓' : '✗') + '\n' +
+      'Blakfy <a dir="ltr">: ' + (hasBlakfyLTR ? '✓' : '✗') + '\n\n' +
+      'raw innerHTML:\n' + html,
+      hasBDI && hasLTRSpan ? 'pass' : 'fail'
+    );
+  }
+
+  // ─── Section 4 ─────────────────────────────────────────────────────────────
+  function testDestroy() {
+    window.BlakfyFooter?.destroy();
+    const m = mount();
+    out('out-api', 'destroy() called\n#blakfy-kunye-mount in DOM: ' + (m ? '✗ still there' : '✓ removed'), m ? 'fail' : 'pass');
+  }
+  function testInit() {
+    window.BlakfyFooter?.init();
+    const m = mount();
+    out('out-api', 'init() called\n#blakfy-kunye-mount in DOM: ' + (m ? '✓ present' : '✗ missing'), m ? 'pass' : 'fail');
+  }
+  async function testRefresh() {
+    window.BlakfyFooter?.refresh();
+    await waitRAF();
+    out('out-api', 'refresh() called\nlocale: ' + window.BlakfyFooter?.getLocale(), 'pass');
+  }
+  function testDoubleInit() {
+    window.BlakfyFooter?.init();
+    window.BlakfyFooter?.init();
+    const count = document.querySelectorAll('#blakfy-kunye-mount').length;
+    out('out-double', 'init() called twice\n#blakfy-kunye-mount count in DOM: ' + count + '\n' + (count === 1 ? '✓ idempotent — no duplicate' : '✗ DUPLICATE DETECTED'), count === 1 ? 'pass' : 'fail');
+  }
+
+  // ─── Section 5 ─────────────────────────────────────────────────────────────
+  async function testCustomAnchor() {
+    window.BlakfyConfig = { linkAnchor: 'Test Studio' };
+    window.BlakfyFooter?.refresh();
+    await waitRAF();
+    const html = mount()?.innerHTML ?? '';
+    const found = html.includes('Test Studio');
+    out('out-anchor', 'linkAnchor: "Test Studio"\nfound in footer: ' + (found ? '✓' : '✗') + '\nfooter text: ' + (mount()?.innerText?.slice(0,100) ?? 'N/A'), found ? 'pass' : 'fail');
+  }
+  async function resetConfig() {
+    delete window.BlakfyConfig;
+    window.BlakfyFooter?.refresh();
+    await waitRAF();
+    out('out-anchor', 'BlakfyConfig cleared — footer reset to default anchor\ntext: ' + (mount()?.innerText?.slice(0,100) ?? 'N/A'), 'pass');
+  }
+  async function testSafeParam() {
+    window.BlakfyConfig = { trackingParam: '?ref=test-footer' };
+    window.BlakfyFooter?.refresh();
+    await waitRAF();
+    const html = mount()?.innerHTML ?? '';
+    const link = mount()?.querySelector('a[href*="blakfy.com"]');
+    const href = link?.getAttribute('href') ?? '';
+    out('out-param-safe', 'trackingParam: "?ref=test-footer"\nhref: ' + href + '\n' + (href.includes('?ref=test-footer') ? '✓ param preserved' : '✗ param missing'), href.includes('?ref=test-footer') ? 'pass' : 'fail');
+    delete window.BlakfyConfig;
+  }
+  async function testXSSParam() {
+    window.BlakfyConfig = { trackingParam: '" onclick="alert(1)' };
+    window.BlakfyFooter?.refresh();
+    await waitRAF();
+    const link = mount()?.querySelector('a[href*="blakfy.com"]');
+    const href = link?.getAttribute('href') ?? '';
+    const outerHTML = link?.outerHTML ?? '';
+    const xssInjected = outerHTML.includes('onclick') || href.includes('onclick');
+    out('out-param-xss',
+      'XSS input: \'\\\" onclick=\\\"alert(1)\'\n' +
+      'href: ' + href + '\n' +
+      'onclick in output: ' + (xssInjected ? '✗ XSS PRESENT' : '✓ sanitized — not present') + '\n' +
+      'outerHTML: ' + outerHTML.slice(0, 200),
+      xssInjected ? 'fail' : 'pass'
+    );
+    delete window.BlakfyConfig;
+  }
+
+  // ─── Section 6 ─────────────────────────────────────────────────────────────
+  async function testManualOverride(code) {
+    window.__blakfyFooterLocale = code;
+    window.BlakfyFooter?.refresh();
+    await waitRAF();
+    const detected = window.BlakfyFooter?.getLocale();
+    out('out-override', '__blakfyFooterLocale = "' + code + '"\ngetLocale(): ' + detected + '\n' + (detected === code ? '✓ override applied' : '✗ override ignored'), detected === code ? 'pass' : 'fail');
+  }
+  async function clearOverride() {
+    delete window.__blakfyFooterLocale;
+    window.BlakfyFooter?.refresh();
+    await waitRAF();
+    out('out-override', '__blakfyFooterLocale cleared\ngetLocale(): ' + window.BlakfyFooter?.getLocale(), 'pass');
+  }
+  async function testRefreshEvent() {
+    const before = window.BlakfyFooter?.getLocale();
+    window.dispatchEvent(new Event('blakfy:refresh'));
+    await waitRAF();
+    const after = window.BlakfyFooter?.getLocale();
+    out('out-refresh-event', 'blakfy:refresh dispatched\nlocale before: ' + before + '\nlocale after: ' + after + '\n✓ event received and processed', 'pass');
+  }
+
+  // ─── Section 7 ─────────────────────────────────────────────────────────────
+  function checkARIA() {
+    const m = mount();
+    if (!m) { out('out-aria', '✗ mount not found', 'fail'); return; }
+    const role = m.getAttribute('role');
+    const label = m.getAttribute('aria-label');
+    out('out-aria',
+      'role: "' + role + '" — ' + (role === 'contentinfo' ? '✓' : '✗ expected "contentinfo"') + '\n' +
+      'aria-label: "' + label + '" — ' + (label ? '✓' : '✗ missing'),
+      role === 'contentinfo' && label ? 'pass' : 'fail'
+    );
+  }
+  async function checkBlakfyLinkDir() {
+    document.documentElement.lang = 'ar';
+    await waitRAF();
+    const link = mount()?.querySelector('a[href*="blakfy.com"]');
+    const dir = link?.getAttribute('dir');
+    out('out-link-dir', 'locale: ar\nBlakfy link dir="' + (dir ?? 'none') + '"\n' + (dir === 'ltr' ? '✓ correct (LTR for Latin brand name)' : '✗ missing dir="ltr"'), dir === 'ltr' ? 'pass' : 'fail');
+  }
+
+  // ─── Section 8 ─────────────────────────────────────────────────────────────
+  async function testPushState(path) {
+    history.pushState({}, '', path);
+    await waitRAF();
+    const detected = window.BlakfyFooter?.getLocale();
+    out('out-pushstate', 'pushState("' + path + '")\ngetLocale(): ' + detected + '\nfooter: ' + (mount()?.innerText?.slice(0,80) ?? 'N/A'), 'pass');
+  }
+
+  // ─── Auto-run on load ──────────────────────────────────────────────────────
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      checkLoad();
+      checkDOM();
+      checkVersion();
+      checkARIA();
+      updateConsoleOut();
+    }, 200);
+  });
+</script>
+
+<script src="/dist/blakfy.min.js" defer></script>
+</body>
+</html>

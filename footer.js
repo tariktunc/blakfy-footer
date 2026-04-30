@@ -223,7 +223,7 @@
   var originalReplaceState = null;
   var popstateHandler = null;
   var refreshHandler = null;
-  function attachObservers(onChange) {
+  function attachObservers(onChange, onForceRefresh) {
     if (attached) return;
     if (typeof window === "undefined" || typeof document === "undefined") return;
     let rafId = null;
@@ -256,7 +256,7 @@
       return result;
     };
     popstateHandler = debouncedChange;
-    refreshHandler = debouncedChange;
+    refreshHandler = onForceRefresh || debouncedChange;
     window.addEventListener("popstate", popstateHandler);
     window.addEventListener("blakfy:refresh", refreshHandler);
     attached = true;
@@ -293,11 +293,15 @@
     state.currentLocale = detectLocale();
     renderFooter(state.currentLocale);
     if (!state.mounted) {
-      attachObservers(refresh);
+      attachObservers(_autoRefresh, refresh);
       state.mounted = true;
     }
   }
   function refresh() {
+    state.currentLocale = detectLocale();
+    renderFooter(state.currentLocale);
+  }
+  function _autoRefresh() {
     const newLocale = detectLocale();
     if (newLocale === state.currentLocale) return;
     state.currentLocale = newLocale;

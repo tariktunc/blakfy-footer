@@ -5,7 +5,7 @@ let originalReplaceState = null;
 let popstateHandler = null;
 let refreshHandler = null;
 
-function attachObservers(onChange) {
+function attachObservers(onChange, onForceRefresh) {
   if (attached) return;
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
@@ -43,7 +43,7 @@ function attachObservers(onChange) {
   };
 
   popstateHandler = debouncedChange;
-  refreshHandler = debouncedChange;
+  refreshHandler = onForceRefresh || debouncedChange;
   window.addEventListener('popstate', popstateHandler);
   window.addEventListener('blakfy:refresh', refreshHandler);
 

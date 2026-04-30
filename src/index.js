@@ -16,12 +16,17 @@ function init() {
   state.currentLocale = detectLocale();
   renderFooter(state.currentLocale);
   if (!state.mounted) {
-    attachObservers(refresh);
+    attachObservers(_autoRefresh, refresh);
     state.mounted = true;
   }
 }
 
 function refresh() {
+  state.currentLocale = detectLocale();
+  renderFooter(state.currentLocale);
+}
+
+function _autoRefresh() {
   const newLocale = detectLocale();
   if (newLocale === state.currentLocale) return;
   state.currentLocale = newLocale;
