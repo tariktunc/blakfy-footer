@@ -26,13 +26,14 @@ Multilingual footer/attribution script that auto-detects the page language and r
 7. [Configuration (window.BlakfyConfig)](#configuration-windowblakfyconfig)
 8. [Supported Languages](#supported-languages)
 9. [Browser Compatibility](#browser-compatibility)
-10. [Bundle Size](#bundle-size)
-11. [CSP Note](#csp-note)
-12. [Privacy / GDPR](#privacy--gdpr)
-13. [Troubleshooting](#troubleshooting)
-14. [SEO Compliance Notes](#seo-compliance-notes)
-15. [AI Agent Installation Guide](#ai-agent-installation-guide)
-16. [License / Contact](#license--contact)
+10. [Dark Mode](#dark-mode)
+11. [Bundle Size](#bundle-size)
+12. [CSP Note](#csp-note)
+13. [Privacy / GDPR](#privacy--gdpr)
+14. [Troubleshooting](#troubleshooting)
+15. [SEO Compliance Notes](#seo-compliance-notes)
+16. [AI Agent Installation Guide](#ai-agent-installation-guide)
+17. [License / Contact](#license--contact)
 
 ---
 
@@ -337,14 +338,27 @@ Requires ES6+ (arrow functions, template literals, `const`/`let`, `URLSearchPara
 
 ---
 
+## Dark Mode
+
+The footer automatically adapts to the user's system color scheme via a CSS `@media (prefers-color-scheme: dark)` rule — no configuration required.
+
+| Scheme     | Text color |
+| ---------- | ---------- |
+| Light mode | `#666`     |
+| Dark mode  | `#999`     |
+
+The color switches instantly when the OS-level preference changes, with no JavaScript involved. If your site applies its own dark mode via a CSS class (e.g. `.dark` on `<html>`), the footer's media-query color will still follow the OS preference independently. You can override the color with a CSS rule targeting `#blakfy-kunye-mount` at higher specificity if needed.
+
+---
+
 ## Bundle Size
 
 | File                  | Raw     | Gzip    |
 | --------------------- | ------- | ------- |
-| `dist/blakfy.js`      | 13.1 KB | ~4.5 KB |
-| `dist/blakfy.min.js`  | 8.2 KB  | ~3.0 KB |
+| `dist/blakfy.js`      | 15.1 KB | ~4.4 KB |
+| `dist/blakfy.min.js`  | 9.3 KB  | ~3.5 KB |
 
-The minified + gzip cost is under 3 KB. The script has zero runtime dependencies.
+The minified + gzip cost is under 4 KB. The script has zero runtime dependencies.
 
 ---
 

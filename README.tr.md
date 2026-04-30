@@ -26,13 +26,14 @@ Sayfa dilini otomatik algılayan, telif hakkı + Blakfy atıf satırı ekleyen �
 7. [Konfigürasyon (window.BlakfyConfig)](#konfigürasyon-windowblakfyconfig)
 8. [Desteklenen Diller](#desteklenen-diller)
 9. [Tarayıcı Uyumluluğu](#tarayıcı-uyumluluğu)
-10. [Bundle Boyutu](#bundle-boyutu)
-11. [CSP Notu](#csp-notu)
-12. [Gizlilik / GDPR](#gizlilik--gdpr)
-13. [Sorun Giderme](#sorun-giderme)
-14. [SEO Uyumluluk Notları](#seo-uyumluluk-notları)
-15. [AI Ajan Kurulum Rehberi](#ai-ajan-kurulum-rehberi)
-16. [Lisans / İletişim](#lisans--iletişim)
+10. [Karanlık Mod](#karanlık-mod)
+11. [Bundle Boyutu](#bundle-boyutu)
+12. [CSP Notu](#csp-notu)
+13. [Gizlilik / GDPR](#gizlilik--gdpr)
+14. [Sorun Giderme](#sorun-giderme)
+15. [SEO Uyumluluk Notları](#seo-uyumluluk-notları)
+16. [AI Ajan Kurulum Rehberi](#ai-ajan-kurulum-rehberi)
+17. [Lisans / İletişim](#lisans--iletişim)
 
 ---
 
@@ -333,14 +334,27 @@ ES6+ gerektirir (arrow function, template literal, `const`/`let`, `URLSearchPara
 
 ---
 
+## Karanlık Mod
+
+Footer, CSS `@media (prefers-color-scheme: dark)` kuralı aracılığıyla kullanıcının sistem renk şemasına otomatik olarak uyum sağlar — herhangi bir yapılandırma gerekmez.
+
+| Şema          | Metin rengi |
+| ------------- | ----------- |
+| Açık mod      | `#666`      |
+| Karanlık mod  | `#999`      |
+
+Renk, işletim sistemi düzeyindeki tercih değiştiğinde JavaScript devreye girmeksizin anında geçiş yapar. Siteniz kendi karanlık modunu CSS sınıfıyla uyguluyorsa (örn. `<html>` üzerinde `.dark`), footer'ın medya sorgusuna dayalı rengi işletim sistemi tercihini bağımsız olarak takip etmeye devam eder. Gerekirse `#blakfy-kunye-mount` öğesini daha yüksek özgüllükte hedefleyen bir CSS kuralıyla rengi geçersiz kılabilirsiniz.
+
+---
+
 ## Bundle Boyutu
 
 | Dosya                 | Ham     | Gzip    |
 | --------------------- | ------- | ------- |
-| `dist/blakfy.js`      | 13.1 KB | ~4.5 KB |
-| `dist/blakfy.min.js`  | 8.2 KB  | ~3.0 KB |
+| `dist/blakfy.js`      | 15.1 KB | ~4.4 KB |
+| `dist/blakfy.min.js`  | 9.3 KB  | ~3.5 KB |
 
-Minified + gzip maliyeti 3 KB'ın altındadır. Script'in runtime bağımlılığı yoktur.
+Minified + gzip maliyeti 4 KB'ın altındadır. Script'in runtime bağımlılığı yoktur.
 
 ---
 

@@ -15,14 +15,21 @@
 - Footer mount element now has `role="contentinfo"` and `aria-label="Site attribution"`
 - Domain links use `<bdi>` wrapper for screen reader–friendly bidirectional text
 
+**Visual**
+- Dark mode support: footer text color automatically switches to `#999` under `@media (prefers-color-scheme: dark)` — no configuration required (light mode remains `#666`)
+
 **Performance**
-- `refresh()` now skips re-render when the detected locale has not changed (eliminates unnecessary DOM churn on SPA navigations where locale is stable)
+- Internal observer callback (`_autoRefresh`) skips re-render when locale is unchanged, eliminating unnecessary DOM churn on SPA navigations
+- Public `refresh()` and `blakfy:refresh` event always re-render unconditionally — allows config changes (`window.BlakfyConfig`) to apply even when the locale stays the same
+
+**Bug fixes**
+- Fixed: `window.BlakfyConfig` changes (e.g. `trackingParam`, `linkAnchor`) were silently ignored on `refresh()` if the detected locale had not changed. Public API and event-driven refresh now bypass the locale guard.
 
 **Error handling**
 - Observer callback errors are now surfaced via `console.warn` instead of silently discarded
 
 **Tooling & quality**
-- Test suite added: 60 tests across 4 files (Vitest + jsdom) — locale detection, rendering, config, security helpers
+- Test suite: 69 tests across 5 files (Vitest + jsdom) — locale detection, rendering, config, security helpers, public API lifecycle
 - ESLint flat config (`eslint.config.js`) — enforces no-eval, no-implied-eval, eqeqeq, no-unused-vars
 - TypeScript declaration validation (`tsconfig.json` + `tsc --noEmit`)
 - CI workflow now runs lint → typecheck → test before building dist
